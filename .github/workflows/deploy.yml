@@ -27,6 +27,19 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Fix absolute asset paths for Pages base
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('src/lib/utils.ts')
+          s = p.read_text()
+          old = '  if (!url) return undefined;'
+          new = old + "\n  if (url.startsWith('/') && !url.startsWith('//')) return import.meta.env.BASE_URL + url.slice(1);"
+          assert old in s
+          p.write_text(s.replace(old, new, 1))
+          h = pathlib.Path('index.html')
+          h.write_text(h.read_text().replace("register('/sw.js')", "register('sw.js')"))
+          PY
       - name: Build static site
         run: npx vite build --base=/NsWo/
       - name: SPA fallback
