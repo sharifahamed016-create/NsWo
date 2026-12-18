@@ -312,7 +312,7 @@ export default function Login() {
           disabled={isLoading}
           className="w-full flex items-center justify-center gap-3 bg-white border-2 border-slate-100 hover:bg-slate-50 text-slate-600 font-bold py-4 rounded-2xl transition-all active:scale-95 disabled:opacity-70 group mb-8"
         >
-          <img src="https://www.gstatic.com/firebaseui/webjs/1.3.0/images/google.svg" alt="Google" className="w-5 h-5" />
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5" />
           <span className="text-sm">{t.loginWithGoogle}</span>
         </button>
 
