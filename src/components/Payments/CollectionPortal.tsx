@@ -104,7 +104,7 @@ export default function CollectionPortal() {
   // Handle PIN passcode manual entry submit
   const handleUnlockSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const configuredCode = settings.portalPasscode || '7890';
+    consconfiguredCode&&t configuredCode = settings.portalPasscode || '';
     
     if (passcodeInput.trim() === configuredCode) {
       setIsUnlocked(true);
