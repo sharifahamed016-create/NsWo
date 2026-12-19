@@ -60,7 +60,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   officialSealURL: '',
 
   // Collection Portal Passcode Default
-  portalPasscode: '7890',
+  portalPasscode: '',
 
   // Robotic SMS defaults
   smsGatewayType: 'greenweb',
