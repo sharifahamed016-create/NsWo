@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app';
+
 import { getAuth, initializeAuth, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider } from 'firebase/auth';
 import { initializeFirestore, persistentLocalCache, persistentSingleTabManager, disableNetwork, enableNetwork, doc, getDocFromServer } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
@@ -16,6 +17,7 @@ const getAuthInstance = () => {
 };
 export const auth = getAuthInstance();
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.addScope('https://www.googleapis.com/auth/spreadsheets.readonly');
 export const storage = getStorage(app);
 export enum OperationType { CREATE = 'create', UPDATE = 'update', DELETE = 'delete', LIST = 'list', GET = 'get', WRITE = 'write' }
 export interface FirestoreErrorInfo { error: string; operationType: OperationType; path: string | null; authInfo: any }
@@ -24,8 +26,7 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   console.error('Firestore Error: ', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
 }
-const QUOTA_KEY = 'nswo_is_quota_exceeded';
-const QUOTA_TTL_MS = 30 * 60 * 1000;
+const QUOTA_KEY = 'nswo_is_quota_exceeded';const QUOTA_TTL_MS = 30 * 60 * 1000;
 function quotaLocked(): boolean {
   const raw = localStorage.getItem(QUOTA_KEY);
   if (!raw) return false;
