@@ -9,18 +9,18 @@ import EventsList from './components/Events/EventsList';
 import Reports from './components/Reports/Reports';
 import Settings from './components/Settings';
 import Login from './components/Login';
-import BloodDonorsList from './components/BloodDonors/BloodDonorsList';
+import BloodDonorsList from './components/BloodDonorsList';
 import NoticeBoard from './components/NoticeBoard';
 import MemberPolls from './components/MemberPolls';
 import LoanTracker from './components/LoanTracker';
-import DueRemindersList from './components/DueReminders/DueRemindersList';
+import DueRemindersList from './components/DueRemindersList';
 import AiCopilot from './components/AiCopilot';
 import GoogleSheetsSync from './components/GoogleSheetsSync';
-import YearlyLedger from './components/YearlyLedger/YearlyLedger';
+import YearlyLedger from './components/YearlyLedger';
 import SpecialProjects from './components/SpecialProjects';
 import ReliefDistribution from './components/ReliefDistribution';
 import DigitalArchive from './components/DigitalArchive';
-import CollectionPortal from './components/CollectionPortal';
+import CollectionPortal from './components/Payments/CollectionPortal';
 import { AccountReportPanel, EmailLinkLogin, InstallPrompt, LegacyAdminPanel, PinPortal, PublicPortal } from './components/LegacyFeatures';
 
 function MainApp() {
