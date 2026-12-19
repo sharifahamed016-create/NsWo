@@ -30,7 +30,7 @@ export default function Settings() {
     officialSealURL: settings.officialSealURL || '',
     contactPhone: settings.contactPhone || '',
     themeColor: settings.themeColor || '#059669',
-    portalPasscode: settings.portalPasscode || '7890',
+    portalPasscode: settings.portalPasscode||'',
   });
   const [copiedPortalUrl, setCopiedPortalUrl] = useState(false);
   const [copiedBypassUrl, setCopiedBypassUrl] = useState(false);
