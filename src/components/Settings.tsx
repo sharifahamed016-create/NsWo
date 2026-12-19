@@ -423,7 +423,7 @@ export default function Settings() {
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const pin = formData.portalPasscode || '7890';
+                                  const pin = formData.portalPasscode || '';
                                   const baseUrl = window.location.origin;
                                   const finalUrl = `${baseUrl}/?portal=data-entry&key=${pin}`;
                                   navigator.clipboard.writeText(finalUrl);
