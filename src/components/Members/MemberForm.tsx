@@ -140,7 +140,7 @@ export default function MemberForm({ onClose, initialData, isInline }: MemberFor
   }, [members, initialData, setValue]);
 
   const onSubmit = async (data: MemberFormData) => {
-    try {
+    try {constdup=members.find(m=>m.id!==initialData?.id&&m.phone&&m.phone.replace(/[^0-9]/g,'').slice(-10)===data.phone.replace(/[^0-9]/g,'').slice(-10));if(dup&&!window.confirm('Duplicatephone:'+dup.name+'.Continue?'))return;
       const hasNameChanged = !initialData || data.name !== initialData.name;
       const hasDesignationChanged = !initialData || data.designation !== initialData.designation;
 
