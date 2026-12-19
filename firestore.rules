@@ -1,170 +1,76 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Helper Functions
-    function isSignedIn() {
-      return request.auth != null;
+    function isSignedIn() { return request.auth != null; }
+    function isEmailVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isValidId(id) { return id is string && id.size() <= 128; }
+    function incomingData() { return request.resource.data; }
+    function existingData() { return resource.data; }
+    function hasRole(role) { return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role; }
+    function isSuperAdmin() { return isSignedIn() && request.auth.token.email == 'sharifahamed016@gmail.com'; }
+    function isAdmin() { return isSuperAdmin() || hasRole('ADMIN'); }
+    function isModerator() { return isAdmin() || hasRole('MODERATOR'); }
+    function isNotViewer() { return isSignedIn() && !hasRole('VIEWER'); }
+    function isValidMember(data) { return data.keys().hasAll(['name']) && data.name is string && data.name.size() > 0 && data.name.size() <= 200 && (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) && (!('email' in data) || (data.email is string && data.email.size() <= 200)); }
+    function isValidPayment(data) { return data.keys().hasAll(['amount']) && data.amount is number && data.amount >= 0 && data.amount <= 10000000; }
+    match /users/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && request.auth.uid == uid && incomingData().keys().hasAll(['email', 'role']) && incomingData().email == request.auth.token.email && incomingData().role in ['ADMIN', 'MODERATOR', 'VIEWER'];
+      allow update: if isSignedIn() && ((request.auth.uid == uid && incomingData().diff(existingData()).affectedKeys().hasOnly(['displayName', 'photoURL', 'lastLogin'])) || isAdmin());
+      allow delete: if isSuperAdmin();
     }
-    
-    function isEmailVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
-    }
-
-    function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
-    }
-
-    function incomingData() {
-      return request.resource.data;
-    }
-
-    function existingData() {
-      return resource.data;
-    }
-
-    function hasRole(role) {
-      return isSignedIn() && 
-        exists(/databases/$(database)/documents/user_roles/$(request.auth.token.email.lower())) &&
-        get(/databases/$(database)/documents/user_roles/$(request.auth.token.email.lower())).data.role == role;
-    }
-
-    // Role Hierarchy Definitions
-    function isSuperAdmin() {
-      return isSignedIn() && (
-        request.auth.token.email == 'sharifahamed016@gmail.com' ||
-        hasRole('SUPER_ADMIN')
-      );
-    }
-
-    function isAdmin() {
-      return isSignedIn() && (
-        isSuperAdmin() ||
-        hasRole('ADMIN')
-      );
-    }
-
-    function isModerator() {
-      return isSignedIn() && (
-        isAdmin() ||
-        hasRole('MODERATOR') ||
-        request.auth.token.email == 'moderator@example.com' ||
-        request.auth.token.email.matches('.*moderator.*')
-      );
-    }
-
-    // Default Deny
-    match /{document=**} {
-      allow read, write: if false;
-    }
-
-    // User Roles Collection
-    match /user_roles/{email} {
-      allow read: if isSignedIn();
-      allow write: if isSuperAdmin();
-    }
-
-    // Members Collection
     match /members/{memberId} {
       allow read: if true;
-      allow create, update: if isAdmin();
-      allow delete: if isSuperAdmin();
+      allow create: if isModerator() && isValidId(memberId) && isValidMember(incomingData());
+      allow update: if isModerator() && isValidMember(incomingData());
+      allow delete: if isAdmin();
     }
-
-    // Payments Collection
     match /payments/{paymentId} {
-      allow read: if true;
-      allow create: if (isModerator() || true) && isValidPayment(incomingData());
-      allow update: if isModerator();
-      allow delete: if isSuperAdmin();
-
-      function isValidPayment(data) {
-        return data.keys().hasAll(['memberId', 'amount', 'date', 'receiptNo', 'month']) &&
-               data.amount is number && data.amount > 0 &&
-               data.memberId is string &&
-               data.receiptNo is string && data.receiptNo.size() <= 20;
-      }
+      allow read: if isSignedIn();
+      allow create: if isModerator() && isValidId(paymentId) && isValidPayment(incomingData());
+      allow update: if isModerator() && isValidPayment(incomingData());
+      allow delete: if isAdmin();
     }
-
-    // Expenses Collection
     match /expenses/{expenseId} {
       allow read: if isSignedIn();
-      allow create: if isAdmin() && isValidExpense(incomingData());
-      allow update: if isAdmin();
-      allow delete: if isSuperAdmin();
-
-      function isValidExpense(data) {
-        return data.keys().hasAll(['amount', 'date', 'category', 'description']) &&
-               data.amount is number && data.amount > 0 &&
-               data.category is string &&
-               data.description is string && data.description.size() <= 500;
-      }
+      allow create, update: if isModerator() && incomingData().keys().hasAll(['amount']) && incomingData().amount is number;
+      allow delete: if isAdmin();
     }
-
-    // Events Collection
     match /events/{eventId} {
       allow read: if isSignedIn();
       allow create, update: if isModerator();
       allow delete: if isAdmin();
     }
-
-    // Event Donors Collection
-    match /event_donors/{donorId} {
-      allow read: if isSignedIn();
-      allow create, update: if isModerator();
-      allow delete: if isAdmin();
-    }
-
-    // Event Expenses Collection
-    match /event_expenses/{expenseId} {
-      allow read: if isSignedIn();
-      allow create, update: if isModerator();
-      allow delete: if isAdmin();
-    }
-
-    // Blood Donors Collection
-    match /blood_donors/{donorId} {
-      allow read: if isSignedIn();
-      allow create, update: if isSignedIn();
-      allow delete: if isAdmin();
-    }
-
-    // System Activities Log Collection
-    match /activities/{activityId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isAdmin();
-    }
-
-    // Metadata / System Settings
     match /settings/config {
       allow read: if true;
       allow write: if isSuperAdmin();
     }
-
-    match /metadata/{docId} {
-      allow read: if isSignedIn();
-      allow write: if isModerator();
+    match /settings/orgProfile {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+    match /settings/pageContent {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /programme_albums/{albumId} {
+      allow read: if true;
+      allow create, update: if isModerator() && isValidId(albumId);
       allow delete: if isAdmin();
     }
-
-    // Digital Archive Collection (Report, photos, papers)
-    match /digital_archive/{archiveId} {
-      allow read: if isSignedIn();
-      allow create, update: if isModerator();
+    match /notices/{noticeId} {
+      allow read: if true;
+      allow create, update: if isModerator() && isValidId(noticeId);
       allow delete: if isAdmin();
     }
-
-    // Committee Members Management Collection (President, Secretary, structure)
-    match /committee_members/{committeeId} {
-      allow read: if isSignedIn();
-      allow create, update: if isModerator();
-      allow delete: if isAdmin();
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if false;
     }
-
-    // Chat System & Branch Group Discussion Messages
-    match /chat_messages/{messageId} {
-      allow read, create: if isSignedIn();
-      allow update, delete: if isModerator() || (isSignedIn() && resource.data.senderId == request.auth.uid);
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
