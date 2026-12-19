@@ -394,7 +394,7 @@ export default function Settings() {
                               onChange={(e) => setFormData({...formData, portalPasscode: e.target.value.replace(/[^\d]/g, '')})}
                               disabled={!isSuperAdmin}
                               className="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl text-sm font-black text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 transition-all outline-none disabled:bg-slate-100 disabled:opacity-100"
-                              placeholder="7890"
+                              placeholder=""
                             />
                             <p className="text-[9px] text-slate-400 font-semibold ml-1">
                               {language === 'bn' 
