@@ -15,12 +15,12 @@ const ALL = GROUPS.flatMap((g) => g.items);
 const DOCK = ['dashboard', 'members', 'payments', 'reports'];
 
 export default function Layout({ children, activeTab, setActiveTab }: LayoutProps) {
-  const { user, settings, logout, language, setLanguage, userRole, isViewer } = useAppContext();
+  const { user, settings, logout, language, setLanguage, userRole } = useAppContext();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const visible = (id: string) => !(isViewer && ['settings', 'bulk-entry', 'legacy'].includes(id));
+  const visible = (id: string) => !(userRole === 'VIEWER' && ['settings', 'bulk-entry', 'legacy'].includes(id));
   const go = (id: string) => { setActiveTab(id); setIsSidebarOpen(false); setMoreOpen(false); };
   const menu = () => GROUPS.map((g) => (<div key={g.title} className="mb-3"><p className="px-3 pb-1 text-[11px] font-black uppercase tracking-wider text-emerald-500">{g.title}</p>{g.items.filter((i) => visible(i.id) && (!searchQuery || i.label.includes(searchQuery))).map((item) => (<button key={item.id} onClick={() => go(item.id)} className={'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold ' + (activeTab === item.id ? 'bg-emerald-700 text-white' : 'text-emerald-100 hover:bg-emerald-900')}><item.icon size={18} /> {item.label}</button>))}</div>));
   return (<div className="min-h-screen bg-slate-50">
