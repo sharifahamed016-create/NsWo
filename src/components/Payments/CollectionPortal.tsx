@@ -85,7 +85,7 @@ export default function CollectionPortal() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const keyParam = params.get('key');
-    const configuredCode = settings.portalPasscode || '7890';
+    const configuredCode = settings.portalPasscode||'';
 
     // Check query params
     if (keyParam === configuredCode) {
