@@ -88,7 +88,7 @@ export default function CollectionPortal() {
     const configuredCode = settings.portalPasscode||'';
 
     // Check query params
-    if (keyParam === configuredCode) {
+    if (configuredCode&&keyParam === configuredCode) {
       setIsUnlocked(true);
       localStorage.setItem('nswo_portal_unlocked', 'true');
       return;
@@ -104,9 +104,9 @@ export default function CollectionPortal() {
   // Handle PIN passcode manual entry submit
   const handleUnlockSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    consconfiguredCode&&t configuredCode = settings.portalPasscode || '';
+    constconfiguredCode = settings.portalPasscode || '';
     
-    if (passcodeInput.trim() === configuredCode) {
+    if (configuredCode&&passcodeInput.trim() === configuredCode) {
       setIsUnlocked(true);
       setAccessError('');
       localStorage.setItem('nswo_portal_unlocked', 'true');
