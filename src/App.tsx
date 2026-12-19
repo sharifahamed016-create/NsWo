@@ -4,7 +4,6 @@ import Layout from './components/Layout';
 import Dashboard from './components/Dashboard';
 import MembersList from './components/Members/MembersList';
 import PaymentsList from './components/Payments/PaymentsList';
-import BulkEntry from './components/Payments/BulkEntry';
 import ExpensesList from './components/Expenses/ExpensesList';
 import YearlyLedger from './components/YearlyLedger';
 import EventsList from './components/Events/EventsList';
@@ -46,7 +45,7 @@ function MainApp() {
       case 'dashboard': return <Dashboard setActiveTab={setActiveTab} />;
       case 'members': return <MembersList />;
       case 'payments': return <PaymentsList />;
-      case 'bulk-entry': return <BulkEntry />;
+      case 'bulk-entry': return <PaymentsList defaultSubTab="bulk" />;
       case 'expenses': return <ExpensesList />;
       case 'yearly-ledger': return <YearlyLedger />;
       case 'events': return <EventsList />;
