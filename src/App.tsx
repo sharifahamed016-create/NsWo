@@ -28,7 +28,7 @@ import { AccountReportPanel, EmailLinkLogin, InstallPrompt, LegacyAdminPanel, Pi
 import { Loader2 } from 'lucide-react';
 
 function MainApp() {
-  const { user, loading, settings, isViewer } = useAppContext();
+  const { user, loading, settings, userRole } = useAppContext();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [portal, setPortal] = useState<'public' | 'pin' | null>(() => window.location.hash.includes('public') ? 'public' : window.location.hash.includes('pin') ? 'pin' : null);
   const [timedOut, setTimedOut] = useState(false);
@@ -40,7 +40,7 @@ function MainApp() {
   if (window.location.pathname.endsWith('/collection') || window.location.search.includes('portal=true')) return <CollectionPortal />;
   if (!user) return (<div className="min-h-screen bg-emerald-950 pb-10"><Login /><div className="mx-auto -mt-4 max-w-md space-y-3 px-4"><button className="w-full rounded-2xl bg-amber-500 py-3.5 font-black text-emerald-950 shadow" onClick={() => goPortal('public')}>🌐 পাবলিক মেম্বার পোর্টাল</button><button className="w-full rounded-2xl bg-white py-3.5 font-black text-emerald-950 shadow" onClick={() => goPortal('pin')}>🔑 মডারেটর / সদস্য PIN পোর্টাল</button><EmailLinkLogin /></div><InstallPrompt /></div>);
   const renderContent = () => {
-    if (isViewer && ['settings', 'bulk-entry', 'legacy'].includes(activeTab)) return <Dashboard setActiveTab={setActiveTab} />;
+    if (userRole === 'VIEWER' && ['settings', 'bulk-entry', 'legacy'].includes(activeTab)) return <Dashboard setActiveTab={setActiveTab} />;
     switch (activeTab) {
       case 'dashboard': return <Dashboard setActiveTab={setActiveTab} />;
       case 'members': return <MembersList />;
