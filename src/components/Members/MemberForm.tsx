@@ -19,7 +19,7 @@ const memberSchema = z.object({
   memberId: z.string().min(1, 'Member ID is required'),
   name: z.string().min(2, 'Name must be at least 2 characters'),
   nameBn: z.string().optional(),
-  phone: z.string().min(11, 'Invalid phone number'),
+  phone: z.string().min(11, 'Invalid phone number').refine(v=>/^(880|0)1[3-9][0-9]{8}$/.test(v.replace(/[^0-9]/g,''))||/^(966|0)5[0-9]{8}$/.test(v.replace(/[^0-9]/g,'')),'BD/Saudiphone'),
   secondaryPhone: z.string().optional(),
   address: z.string().min(5, 'Address is required'),
   monthlySubscription: z.number().min(0),
